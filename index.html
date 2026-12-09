@@ -523,67 +523,114 @@ main ol li button,main ul li{min-height:44px}
 #ca-game-review .ca-gr-step-btn{min-height:48px}
 @media (prefers-reduced-motion:reduce){.ca-gr-strip{scroll-behavior:auto}}
 
-/* ================= CUSTOM VIDEO PLAYER ================= */
+/* ================= CUSTOM VIDEO PLAYER (YouTube-style) ================= */
 .ca-player{position:relative;background:#000;overflow:hidden;aspect-ratio:16/9;
-  -webkit-tap-highlight-color:transparent;outline:none}
+  -webkit-tap-highlight-color:transparent;outline:none;user-select:none;-webkit-user-select:none}
 @media (min-width:768px){.ca-player{border-radius:14px}}
 .ca-player video{width:100%;height:100%;display:block;background:#000;aspect-ratio:auto!important;
-  border-radius:0!important;box-shadow:none!important}
-.ca-player:fullscreen{aspect-ratio:auto;width:100%;height:100%}
+  border-radius:0!important;box-shadow:none!important;object-fit:contain}
+.ca-player:fullscreen{aspect-ratio:auto;width:100%;height:100%;border-radius:0}
 .ca-player:fullscreen video{object-fit:contain}
 .ca-p-zones{position:absolute;inset:0;display:flex;z-index:2}
 .ca-p-zone{flex:1}
-.ca-p-flash{position:absolute;top:50%;transform:translateY(-50%);z-index:3;pointer-events:none;
-  background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;
-  font-weight:750;opacity:0;transition:opacity .18s}
-.ca-p-flash.ca-p-flash-on{opacity:1}
-.ca-p-flash-left{left:12%}.ca-p-flash-right{right:12%}.ca-p-flash-mid{left:50%;transform:translate(-50%,-50%)}
+.ca-p-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:1;transition:opacity .25s;
+  background:linear-gradient(rgba(0,0,0,.45),transparent 28%,transparent 62%,rgba(0,0,0,.55))}
+.ca-player.ca-p-idle .ca-p-scrim{opacity:0}
+/* double-tap ripple */
+.ca-p-flash{position:absolute;top:0;bottom:0;width:46%;z-index:3;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:radial-gradient(ellipse at center,rgba(255,255,255,.22),rgba(0,0,0,.18) 70%);
+  color:#fff;font-size:13px;font-weight:700;opacity:0;transition:opacity .3s;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.ca-p-flash svg{width:34px;height:34px}
+.ca-p-flash.ca-p-flash-on{opacity:1;transition:opacity .08s}
+.ca-p-flash-left{left:0;border-radius:0 50% 50% 0/0 60% 60% 0}
+.ca-p-flash-right{right:0;border-radius:50% 0 0 50%/60% 0 0 60%}
+/* top bar: lesson title + badges */
 .ca-p-top{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;align-items:flex-start;gap:8px;
-  padding:10px 12px;background:linear-gradient(rgba(0,0,0,.55),transparent);
-  opacity:1;transition:opacity .25s;pointer-events:none}
-.ca-p-chapter{flex:1;min-width:0;color:#fff;font-size:12.5px;font-weight:700;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-.ca-p-badge{flex:none;background:rgba(0,0,0,.55);color:#f3ece1;border-radius:999px;
+  padding:10px 12px;opacity:1;transition:opacity .25s;pointer-events:none}
+.ca-p-title{flex:1;min-width:0;color:#fff;font-size:13px;font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.ca-p-badge{flex:none;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;
   padding:3px 9px;font-size:11px;font-weight:750}
-.ca-p-controls{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:22px 10px 8px;
+/* centre transport */
+.ca-p-centre{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;
+  gap:min(13vw,84px);pointer-events:none;opacity:1;transition:opacity .25s}
+.ca-p-centre-btn{pointer-events:auto;flex:none;width:56px;height:56px;min-height:0!important;border:0;
+  border-radius:50%;background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:#fff;cursor:pointer;display:grid;place-items:center;
+  position:relative;padding:0}
+.ca-p-centre-btn:active{background:rgba(0,0,0,.72)}
+.ca-p-centre-btn svg{width:27px;height:27px}
+.ca-p-centre-btn[data-act='back'] svg,.ca-p-centre-btn[data-act='fwd'] svg{margin-bottom:10px}
+.ca-p-centre-btn .ca-p-skip-num{position:absolute;font-size:9.5px;font-weight:800;bottom:9px}
+.ca-p-centre-play{width:68px;height:68px}
+.ca-p-centre-play svg{width:36px;height:36px}
+/* bottom bar */
+.ca-p-controls{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:26px 0 0;
   background:linear-gradient(transparent,rgba(0,0,0,.72));opacity:1;transition:opacity .25s}
-.ca-player.ca-p-idle .ca-p-controls,.ca-player.ca-p-idle .ca-p-top{opacity:0;pointer-events:none}
+.ca-player.ca-p-idle .ca-p-controls,.ca-player.ca-p-idle .ca-p-top,
+.ca-player.ca-p-idle .ca-p-centre{opacity:0;pointer-events:none}
+.ca-player.ca-p-idle .ca-p-centre-btn{pointer-events:none}
 .ca-player.ca-p-idle{cursor:none}
-.ca-p-seek{position:relative;height:26px;display:flex;align-items:center;cursor:pointer;
-  touch-action:none;margin:0 2px;padding:0 8px}
-.ca-p-track{position:relative;flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
-.ca-p-buffered{position:absolute;left:0;top:0;height:100%;border-radius:3px;background:rgba(255,255,255,.45)}
-.ca-p-played{position:absolute;left:0;top:0;height:100%;border-radius:3px;background:#c6503f}
-.ca-p-marker{position:absolute;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;
-  background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.45);pointer-events:none;z-index:2}
-.ca-p-ab{position:absolute;top:-3px;height:11px;background:rgba(229,165,140,.4);
-  border-left:2px solid var(--accent);border-right:2px solid var(--accent);pointer-events:none}
-.ca-p-thumb{position:absolute;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;
-  background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.6);pointer-events:none;z-index:3}
-.ca-p-row{display:flex;align-items:center;gap:1px}
-.ca-p-btn{flex:none;width:36px;height:44px;border:0;background:none;color:#fff;cursor:pointer;
-  display:grid;place-items:center;border-radius:10px;position:relative;padding:0}
-.ca-p-btn:active{background:rgba(255,255,255,.14)}
-.ca-p-btn svg{width:20px;height:20px}
-.ca-p-btn[data-act='back'] svg,.ca-p-btn[data-act='fwd'] svg{margin-bottom:9px}
-.ca-p-btn .ca-p-skip-num{position:absolute;font-size:8.5px;font-weight:800;bottom:7px}
-.ca-p-time{flex:1;min-width:0;color:#fff;font-size:11.5px;font-weight:650;white-space:nowrap;
-  padding:0 4px;font-variant-numeric:tabular-nums}
-.ca-p-time span{color:rgba(255,255,255,.65)}
-.ca-p-bigplay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none}
-.ca-p-bigplay>span{width:62px;height:62px;border-radius:50%;background:rgba(124,45,45,.92);
-  display:grid;place-items:center;color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.5)}
-.ca-p-bigplay svg{width:28px;height:28px;margin-left:3px}
-.ca-p-bigplay.ca-p-hidden{display:none}
+.ca-p-row{display:flex;align-items:center;gap:6px;padding:0 8px 2px;min-height:44px}
+.ca-p-time{flex:none;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;
+  background:rgba(0,0,0,.55);border-radius:999px;padding:5px 10px;font-variant-numeric:tabular-nums}
+.ca-p-time span{color:rgba(255,255,255,.72)}
+.ca-p-next{flex:none;width:40px;height:40px;min-height:0!important;border:0;border-radius:50%;
+  background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.ca-p-next:active{background:rgba(255,255,255,.22)}
+.ca-p-next:disabled{opacity:.35;cursor:default}
+.ca-p-next svg{width:21px;height:21px}
+.ca-p-chapter{flex:0 1 auto;min-width:0;max-width:min(36vw,220px);height:32px;min-height:0!important;
+  border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;
+  display:flex;align-items:center;gap:3px;padding:0 10px;font-size:12px;font-weight:650}
+.ca-p-chapter-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ca-p-chapter .ca-p-chev{flex:none;font-size:15px;line-height:1;color:rgba(255,255,255,.8)}
+.ca-p-spacer{flex:1}
+.ca-p-btn{flex:none;width:40px;height:44px;min-height:0!important;border:0;background:none;color:#fff;
+  cursor:pointer;display:grid;place-items:center;border-radius:50%;position:relative;padding:0}
+.ca-p-btn:active{background:rgba(255,255,255,.16)}
+.ca-p-btn svg{width:22px;height:22px}
+/* progress bar: full width, thin, expands while scrubbing */
+.ca-p-seek{position:relative;height:22px;display:flex;align-items:center;cursor:pointer;
+  touch-action:none;margin:0;padding:0}
+.ca-p-track{position:relative;flex:1;height:3px;background:rgba(255,255,255,.3);transition:height .15s}
+.ca-p-seek.ca-p-seeking .ca-p-track,.ca-p-seek:hover .ca-p-track{height:6px}
+.ca-p-buffered{position:absolute;left:0;top:0;height:100%;background:rgba(255,255,255,.45)}
+.ca-p-played{position:absolute;left:0;top:0;height:100%;background:#f03}
+.ca-p-marker{position:absolute;top:0;width:3px;height:100%;margin-left:-1.5px;
+  background:rgba(0,0,0,.75);pointer-events:none;z-index:2}
+.ca-p-ab{position:absolute;top:-3px;height:11px;background:rgba(255,255,255,.35);
+  border-left:2px solid #fff;border-right:2px solid #fff;pointer-events:none;z-index:2}
+.ca-p-thumb{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;
+  background:#f03;box-shadow:0 1px 5px rgba(0,0,0,.6);pointer-events:none;z-index:3;transition:width .15s,height .15s,margin .15s}
+.ca-p-seek.ca-p-seeking .ca-p-thumb{width:17px;height:17px;margin:-8.5px 0 0 -8.5px}
+.ca-p-bubble{position:absolute;bottom:28px;transform:translateX(-50%);z-index:5;pointer-events:none;
+  background:rgba(0,0,0,.85);color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;
+  white-space:nowrap;max-width:78vw;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s;
+  font-variant-numeric:tabular-nums}
+.ca-p-bubble.ca-p-bubble-on{opacity:1}
+.ca-player:fullscreen .ca-p-row{padding:0 14px 4px}
+.ca-player:fullscreen .ca-p-centre{gap:min(16vw,130px)}
+@media (max-width:420px){
+  .ca-p-centre{gap:11vw}
+  .ca-p-centre-btn{width:52px;height:52px}
+  .ca-p-centre-play{width:64px;height:64px}
+  .ca-p-btn{width:36px}
+  .ca-p-btn[data-act='mute']{display:none}
+  .ca-p-chapter{max-width:42vw}
+  .ca-p-next{width:38px;height:38px}
+}
 /* settings + chapters sheet */
 .ca-sheet-backdrop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55)}
-.ca-sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;background:var(--surface);
-  border-top:1px solid var(--border);border-radius:18px 18px 0 0;max-height:84dvh;
+.ca-sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;background:#212121;
+  border-radius:16px 16px 0 0;max-height:86dvh;
   overflow-y:auto;padding:8px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  box-shadow:0 -18px 44px rgba(0,0,0,.55);color:var(--text);font-size:13.5px}
+  box-shadow:0 -18px 44px rgba(0,0,0,.55);color:#f1f1f1;font-size:14px;
+  --surface-2:#2c2c2c;--surface-3:#3d3d3d;--border:#3d3d3d;--border-soft:#333;
+  --dim:#aaa;--accent:#f1f1f1;--text:#f1f1f1}
 @media (min-width:700px){.ca-sheet{left:50%;right:auto;transform:translateX(-50%);
   width:min(560px,94vw);border-radius:18px;bottom:22px;border:1px solid var(--border)}}
-.ca-sheet-grab{width:40px;height:4px;border-radius:2px;background:var(--surface-3);margin:6px auto 10px}
+.ca-sheet-grab{width:40px;height:4px;border-radius:2px;background:#717171;margin:6px auto 10px}
 .ca-sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .ca-sheet-head h3{flex:1;font-size:16px!important;margin:0}
 .ca-sheet-close{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);
@@ -599,14 +646,14 @@ main ol li button,main ul li{min-height:44px}
 .ca-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px}
 .ca-chip-btn{min-height:40px;padding:7px 13px;border-radius:999px;border:1px solid var(--border);
   background:var(--surface-2);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer}
-.ca-chip-btn[aria-pressed="true"]{background:var(--primary-bg);color:var(--primary-text);border-color:transparent}
+.ca-chip-btn[aria-pressed="true"]{background:#f1f1f1;color:#0f0f0f;border-color:transparent}
 .ca-switch{flex:none;width:50px;height:30px;border-radius:999px;border:1px solid var(--border);
   background:var(--surface-3);position:relative;cursor:pointer;padding:0}
 .ca-switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;
   border-radius:50%;background:#cfc2ae;transition:left .18s,background .18s}
-.ca-switch[aria-checked="true"]{background:var(--burgundy);border-color:var(--burgundy)}
+.ca-switch[aria-checked="true"]{background:#3ea6ff;border-color:#3ea6ff}
 .ca-switch[aria-checked="true"]::after{left:23px;background:#fff}
-.ca-slider{flex:1;accent-color:#c6503f;height:36px}
+.ca-slider{flex:1;accent-color:#f03;height:36px}
 .ca-slider-val{flex:none;min-width:52px;text-align:right;font-weight:750;font-size:13px;
   font-variant-numeric:tabular-nums}
 .ca-set-btn{min-height:42px;padding:8px 14px;border-radius:11px;border:1px solid var(--border);
@@ -622,7 +669,7 @@ main ol li button,main ul li{min-height:44px}
   min-height:50px;padding:10px 10px;background:none;border:0;border-radius:11px;color:var(--text);
   cursor:pointer;font:inherit}
 .ca-chapter-list button+button{border-top:1px solid var(--border-soft)}
-.ca-chapter-list .ca-ch-time{flex:none;min-width:46px;color:var(--accent);font-weight:750;
+.ca-chapter-list .ca-ch-time{flex:none;min-width:46px;color:#aaa;font-weight:750;
   font-size:12px;font-variant-numeric:tabular-nums}
 .ca-chapter-list .ca-ch-title{flex:1;font-size:13.5px}
 .ca-chapter-list button[aria-current="true"]{background:var(--surface-2)}
@@ -1322,6 +1369,10 @@ Error generating stack: `+l.message+`
   ].join("\n");
 
   var overlay = null, review = null, selected = -1, flipped = false;
+  /* Colour the user played in the game being loaded ('w'/'b'), set by the
+     import source; null when unknown (pasted/uploaded PGN). Every new game
+     load resets the board to the user's side at the bottom. */
+  var pendingUserColor = null;
   var analysing = false, cancelRequested = false;
   var reviewMode = "import", boardMode = null;
   var showTimer = null, showLine = [], showStep = 0;
@@ -1436,6 +1487,7 @@ Error generating stack: `+l.message+`
             "</span>";
           btn.onclick = function () {
             if (!game.pgn) { fail("That game has no PGN to review."); return; }
+            pendingUserColor = asWhite ? "w" : "b";
             overlay.querySelector("#ca-gr-pgn").value = game.pgn;
             runAnalysis();
             overlay.scrollTo({ top: 0, behavior: "smooth" });
@@ -1603,10 +1655,14 @@ Error generating stack: `+l.message+`
     };
     overlay.querySelector("#ca-gr-summary-btn").onclick = showSummary;
     overlay.querySelector("#ca-gr-example").onclick = function () {
+      pendingUserColor = null;
       overlay.querySelector("#ca-gr-pgn").value = EXAMPLE_PGN;
       runAnalysis();
     };
-    overlay.querySelector("#ca-gr-analyse").onclick = runAnalysis;
+    overlay.querySelector("#ca-gr-analyse").onclick = function () {
+      pendingUserColor = null;
+      runAnalysis();
+    };
     initChessCom();
     overlay.querySelectorAll("[data-ca-gr-tab]").forEach(function (tab) {
       tab.onclick = function () {
@@ -1628,6 +1684,7 @@ Error generating stack: `+l.message+`
       var file = ev.target.files && ev.target.files[0];
       if (!file) return;
       file.text().then(function (text) {
+        pendingUserColor = null;
         overlay.querySelector("#ca-gr-pgn").value = text;
         runAnalysis();
       });
@@ -1670,6 +1727,21 @@ Error generating stack: `+l.message+`
       errorEl.style.display = "block";
       return;
     }
+    /* Orientation always resets on a new game load: the user's side at the
+       bottom, whatever flip a previous game left behind. Unknown side
+       (pasted/uploaded PGN) defaults to White at the bottom. */
+    var userColor = pendingUserColor;
+    pendingUserColor = null;
+    if (!userColor) {
+      var saved = ccSavedUsername().toLowerCase();
+      var hw = (game.headers.White || "").trim().toLowerCase();
+      var hb = (game.headers.Black || "").trim().toLowerCase();
+      if (saved && hw === saved) userColor = "w";
+      else if (saved && hb === saved) userColor = "b";
+      else if (hw === "you" || hw === "me") userColor = "w";
+      else if (hb === "you" || hb === "me") userColor = "b";
+    }
+    flipped = userColor === "b";
     analysing = true;
     cancelRequested = false;
     stopShow();
@@ -1707,7 +1779,8 @@ Error generating stack: `+l.message+`
       var medianDepth = depths.length ? depths[Math.floor(depths.length / 2)] : 0;
       var results = classify(game, evals);
       review = { game: game, evals: evals, results: results,
-                 medianDepth: medianDepth, movetime: movetime };
+                 medianDepth: medianDepth, movetime: movetime,
+                 userColor: userColor || "w" };
       selected = -1;
       renderResults();
       overlay.querySelector("#ca-gr-footer").textContent =
@@ -2158,8 +2231,9 @@ Error generating stack: `+l.message+`
       ? "Best line, " + showMove.san
       : r ? "Position after " + r.move.san + ", " + CLASSES[r.cls].label
           : "Starting position";
-    var html = "<div class='ca-gr-board' role='img' aria-label='" +
-      esc(boardLabel) + "'>";
+    var html = "<div class='ca-gr-board' role='img' data-orientation='" + orient +
+      "' aria-label='" + esc(boardLabel) + ", " +
+      (orient === "w" ? "White" : "Black") + " at the bottom'>";
     for (var rankI = 0; rankI < 8; rankI++) {
       for (var fileI = 0; fileI < 8; fileI++) {
         var rank = orient === "w" ? 7 - rankI : rankI;
@@ -2284,6 +2358,8 @@ Error generating stack: `+l.message+`
     back: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 12a9 9 0 1 0 2.64-6.36L3 8'/><path d='M3 3v5h5'/></svg>",
     fwd: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/><path d='M21 3v5h-5'/></svg>",
     list: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'><path d='M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01'/></svg>",
+    gear: "<svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.64l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.64l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.64l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.64l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z'/></svg>",
+    next: "<svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M6 6.5v11c0 .8.9 1.3 1.6.9l7.5-5.5c.6-.4.6-1.3 0-1.8L7.6 5.6C6.9 5.2 6 5.7 6 6.5z'/><rect x='16.5' y='5' width='2.6' height='14' rx='.6'/></svg>",
     sliders: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'><path d='M4 6h10M18 6h2M4 12h4M12 12h8M4 18h13M21 18h-1'/><circle cx='16' cy='6' r='2'/><circle cx='10' cy='12' r='2'/><circle cx='19' cy='18' r='2'/></svg>",
     pip: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='2' y='4' width='20' height='16' rx='2'/><rect x='11' y='12' width='8' height='5' rx='1' fill='currentColor' stroke='none'/></svg>",
     full: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3'/></svg>",
@@ -2300,7 +2376,7 @@ Error generating stack: `+l.message+`
     if (old) old.remove();
     var el = document.createElement("div");
     el.className = "ca-toast"; el.setAttribute("role", "status"); el.textContent = msg;
-    document.body.appendChild(el);
+    (document.fullscreenElement || document.body).appendChild(el);
     setTimeout(function () { el.remove(); }, 2600);
   }
 
@@ -2725,6 +2801,7 @@ Error generating stack: `+l.message+`
   var player = null;          // current player state
   var pendingSeek = null;     // seconds from a timestamp link
   var pendingAutoplay = false;
+  var pendingFullscreen = false;
   var sleepTimer = null;
 
   function fmtTime(s) {
@@ -2759,7 +2836,7 @@ Error generating stack: `+l.message+`
   function initPlayer(box) {
     var video = box.querySelector("video");
     if (!video) { teardownPlayer(); return; }
-    if (player && player.video === video) { player.refreshChapters(box); return; }
+    if (player && player.video === video) { player.refreshLesson(box); return; }
     teardownPlayer();
     var originalSrc = video.getAttribute("src") || video.currentSrc;
     var titleEl = box.querySelector("h1");
@@ -2783,27 +2860,33 @@ Error generating stack: `+l.message+`
     ui.innerHTML =
       "<div class='ca-p-zones'><div class='ca-p-zone' data-zone='left'></div>" +
       "<div class='ca-p-zone' data-zone='mid'></div><div class='ca-p-zone' data-zone='right'></div></div>" +
+      "<div class='ca-p-scrim'></div>" +
       "<div class='ca-p-flash ca-p-flash-left'></div><div class='ca-p-flash ca-p-flash-right'></div>" +
-      "<div class='ca-p-flash ca-p-flash-mid'></div>" +
-      "<div class='ca-p-bigplay'><span>" + ICONS.play + "</span></div>" +
-      "<div class='ca-p-top'><div class='ca-p-chapter'></div><span class='ca-p-badge'></span></div>" +
+      "<div class='ca-p-top'><div class='ca-p-title'>" + esc(title) + "</div><span class='ca-p-badge'></span></div>" +
+      "<div class='ca-p-centre'>" +
+      "<button type='button' class='ca-p-centre-btn' data-act='back' aria-label='Skip back'>" + ICONS.back +
+      "<span class='ca-p-skip-num'></span></button>" +
+      "<button type='button' class='ca-p-centre-btn ca-p-centre-play' data-act='play' aria-label='Play'>" +
+      ICONS.play + "</button>" +
+      "<button type='button' class='ca-p-centre-btn' data-act='fwd' aria-label='Skip forward'>" + ICONS.fwd +
+      "<span class='ca-p-skip-num'></span></button></div>" +
       "<div class='ca-p-controls'>" +
+      "<div class='ca-p-row'>" +
+      "<div class='ca-p-time'><b>0:00</b> <span>/ " + esc(durationLabel || "0:00") + "</span></div>" +
+      "<button type='button' class='ca-p-next' data-act='next' aria-label='Next video' title='Next lesson'>" +
+      ICONS.next + "</button>" +
+      "<button type='button' class='ca-p-chapter' data-act='chapters' aria-label='Chapters'>" +
+      "<span class='ca-p-chapter-name'></span><span class='ca-p-chev'>›</span></button>" +
+      "<div class='ca-p-spacer'></div>" +
+      "<button type='button' class='ca-p-btn' data-act='mute' aria-label='Mute or unmute'>" + ICONS.vol + "</button>" +
+      "<button type='button' class='ca-p-btn' data-act='settings' aria-label='Player settings'>" + ICONS.gear + "</button>" +
+      "<button type='button' class='ca-p-btn' data-act='full' aria-label='Fullscreen (landscape)'>" + ICONS.full + "</button>" +
+      "</div>" +
       "<div class='ca-p-seek' role='slider' aria-label='Seek' aria-valuemin='0' aria-valuemax='100' aria-valuenow='0' tabindex='0'>" +
+      "<div class='ca-p-bubble'></div>" +
       "<div class='ca-p-track'><div class='ca-p-buffered'></div><div class='ca-p-ab' style='display:none'></div>" +
       "<div class='ca-p-played'></div><div class='ca-p-markers'></div><div class='ca-p-thumb'></div></div></div>" +
-      "<div class='ca-p-row'>" +
-      "<button type='button' class='ca-p-btn' data-act='play' aria-label='Play or pause'>" + ICONS.play + "</button>" +
-      "<button type='button' class='ca-p-btn' data-act='back' aria-label='Skip back'>" + ICONS.back +
-      "<span class='ca-p-skip-num'></span></button>" +
-      "<button type='button' class='ca-p-btn' data-act='fwd' aria-label='Skip forward'>" + ICONS.fwd +
-      "<span class='ca-p-skip-num'></span></button>" +
-      "<div class='ca-p-time'><b>0:00</b> <span>/ " + esc(durationLabel || "0:00") + "</span></div>" +
-      "<button type='button' class='ca-p-btn' data-act='mute' aria-label='Mute or unmute'>" + ICONS.vol + "</button>" +
-      "<button type='button' class='ca-p-btn' data-act='chapters' aria-label='Chapters'>" + ICONS.list + "</button>" +
-      "<button type='button' class='ca-p-btn' data-act='settings' aria-label='Player settings'>" + ICONS.sliders + "</button>" +
-      "<button type='button' class='ca-p-btn' data-act='pip' aria-label='Picture in picture'>" + ICONS.pip + "</button>" +
-      "<button type='button' class='ca-p-btn' data-act='full' aria-label='Fullscreen'>" + ICONS.full + "</button>" +
-      "</div></div>";
+      "</div>";
     while (ui.firstChild) wrap.appendChild(ui.firstChild);
 
     var P = player = {
@@ -2816,7 +2899,7 @@ Error generating stack: `+l.message+`
       play: wrap.querySelector("[data-act='play']"),
       mute: wrap.querySelector("[data-act='mute']"),
       chaptersBtn: wrap.querySelector("[data-act='chapters']"),
-      pip: wrap.querySelector("[data-act='pip']"),
+      nextBtn: wrap.querySelector("[data-act='next']"),
       seek: wrap.querySelector(".ca-p-seek"),
       track: wrap.querySelector(".ca-p-track"),
       buffered: wrap.querySelector(".ca-p-buffered"),
@@ -2826,12 +2909,12 @@ Error generating stack: `+l.message+`
       ab: wrap.querySelector(".ca-p-ab"),
       time: wrap.querySelector(".ca-p-time b"),
       timeTotal: wrap.querySelector(".ca-p-time span"),
-      chapter: wrap.querySelector(".ca-p-chapter"),
+      chapter: wrap.querySelector(".ca-p-chapter-name"),
+      titleEl: wrap.querySelector(".ca-p-title"),
+      bubble: wrap.querySelector(".ca-p-bubble"),
       badge: wrap.querySelector(".ca-p-badge"),
-      bigplay: wrap.querySelector(".ca-p-bigplay"),
       skipNums: wrap.querySelectorAll(".ca-p-skip-num")
     };
-    if (!document.pictureInPictureEnabled || !video.requestPictureInPicture) P.el.pip.style.display = "none";
 
     P.refreshChapters = function (b) {
       var btns = (b || box).querySelectorAll("ol li button[aria-label^='Play from']");
@@ -2844,7 +2927,51 @@ Error generating stack: `+l.message+`
       if (P.chapterSig === sig) return;
       P.chapterSig = sig; P.chapters = chapters;
       P.el.chaptersBtn.style.display = chapters.length ? "" : "none";
-      P.renderMarkers(); P.updateUI();
+      P.renderMarkers(); P.updateUI(); P.refreshNext();
+    };
+    P.findNextBtn = function () {
+      var btns = document.querySelectorAll("main button");
+      for (var i = 0; i < btns.length; i++) {
+        if (wrap.contains(btns[i])) continue;
+        if (/^Next lesson/.test(txt(btns[i]))) return btns[i];
+      }
+      return null;
+    };
+    P.refreshNext = function () {
+      var has = !!P.findNextBtn();
+      P.el.nextBtn.disabled = !has;
+      P.el.nextBtn.setAttribute("aria-label", has ? "Next video" : "Next video (no next lesson)");
+    };
+    P.goNext = function (autoplay) {
+      var btn = P.findNextBtn();
+      if (!btn) { toast("No next lesson"); return false; }
+      pendingAutoplay = autoplay != null ? autoplay : prefs.autoplayNext;
+      if (document.fullscreenElement) pendingFullscreen = true;
+      btn.click();
+      toast("Next lesson");
+      return true;
+    };
+    P.refreshLesson = function (b) {
+      var src = video.getAttribute("src") || video.currentSrc || "";
+      var h1 = b.querySelector("h1");
+      var newTitle = h1 ? txt(h1) : P.title;
+      if (qualityUrl(src, "auto") !== qualityUrl(P.originalSrc, "auto") || newTitle !== P.title) {
+        P.title = newTitle;
+        P.originalSrc = qualityUrl(src, "auto");
+        P.el.titleEl.textContent = newTitle;
+        wrap.setAttribute("aria-label", newTitle + " video player");
+        P.abA = null; P.abB = null; P.abLoop = false;
+        P.interacted = false; P.chapterSig = null;
+        var block = video.parentElement, pm = block ? txt(block.querySelector("p")).match(/\d+:\d{2}(?::\d{2})?/) : null;
+        P.duration = pm ? parseTimeLabel(pm[0]) : 0;
+        if (prefs.quality !== "auto") P.setQuality(prefs.quality, false);
+        P.showControls();
+      }
+      P.refreshChapters(b);
+      if (pendingFullscreen && !document.fullscreenElement) {
+        pendingFullscreen = false;
+        setTimeout(function () { P.toggleFullscreen(); }, 80);
+      }
     };
     P.renderMarkers = function () {
       P.el.markers.innerHTML = "";
@@ -2895,7 +3022,7 @@ Error generating stack: `+l.message+`
     };
     P.setPlayIcon = function () {
       P.el.play.innerHTML = video.paused ? ICONS.play : ICONS.pause;
-      P.el.bigplay.classList.toggle("ca-p-hidden", !video.paused);
+      P.el.play.setAttribute("aria-label", video.paused ? "Play" : "Pause");
     };
     P.setMuteIcon = function () {
       P.el.mute.innerHTML = (video.muted || video.volume === 0) ? ICONS.mute : ICONS.vol;
@@ -2903,16 +3030,27 @@ Error generating stack: `+l.message+`
     P.showControls = function () {
       wrap.classList.remove("ca-p-idle");
       if (P.idleTimer) clearTimeout(P.idleTimer);
-      if (!video.paused && !P.sheet) {
-        P.idleTimer = setTimeout(function () { wrap.classList.add("ca-p-idle"); }, 2600);
+      if (!video.paused && !P.sheet && !P.seeking) {
+        P.idleTimer = setTimeout(function () { wrap.classList.add("ca-p-idle"); }, 3000);
       }
     };
-    P.flash = function (side, text) {
+    P.hideControls = function () {
+      if (P.idleTimer) clearTimeout(P.idleTimer);
+      if (!P.sheet) wrap.classList.add("ca-p-idle");
+    };
+    P.toggleControls = function () {
+      if (wrap.classList.contains("ca-p-idle")) P.showControls(); else P.hideControls();
+    };
+    P.flash = function (side) {
       var el = wrap.querySelector(".ca-p-flash-" + side);
       if (!el) return;
-      el.textContent = text;
+      el.innerHTML = (side === "left" ? ICONS.back : ICONS.fwd) +
+        "<span>" + prefs.skip + " seconds</span>";
+      el.classList.remove("ca-p-flash-on");
+      void el.offsetWidth;
       el.classList.add("ca-p-flash-on");
-      setTimeout(function () { el.classList.remove("ca-p-flash-on"); }, 650);
+      if (el._flashTimer) clearTimeout(el._flashTimer);
+      el._flashTimer = setTimeout(function () { el.classList.remove("ca-p-flash-on"); }, 650);
     };
     P.togglePlay = function () {
       P.interacted = true;
@@ -2950,44 +3088,115 @@ Error generating stack: `+l.message+`
       video.muted = !video.muted; prefs.muted = video.muted; savePrefs(); P.setMuteIcon();
     });
     P.el.chaptersBtn.addEventListener("click", openChapters);
+    P.el.nextBtn.addEventListener("click", function () { P.goNext(); });
     wrap.querySelector("[data-act='settings']").addEventListener("click", openSettings);
-    P.el.pip.addEventListener("click", function () {
-      if (document.pictureInPictureElement) document.exitPictureInPicture().catch(function () {});
-      else if (video.requestPictureInPicture) video.requestPictureInPicture().catch(function () {
-        toast("Picture in picture is not available here");
-      });
-    });
     wrap.querySelector("[data-act='full']").addEventListener("click", toggleFullscreen);
+    function lockLandscape() {
+      wrap.setAttribute("data-orientation", "landscape-requested");
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          var pr = screen.orientation.lock("landscape");
+          if (pr && pr.catch) pr.catch(function () {
+            wrap.setAttribute("data-orientation", "landscape-unavailable");
+          });
+        }
+      } catch (e) { wrap.setAttribute("data-orientation", "landscape-unavailable"); }
+    }
+    function unlockOrientation() {
+      wrap.removeAttribute("data-orientation");
+      try {
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      } catch (e) {}
+    }
     function toggleFullscreen() {
-      if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
-      else if (wrap.requestFullscreen) wrap.requestFullscreen().catch(function () {
-        if (video.requestFullscreen) video.requestFullscreen().catch(function () {});
-      });
-      else if (video.requestFullscreen) video.requestFullscreen().catch(function () {});
+      P.showControls();
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        unlockOrientation();
+        var exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) { var r = exit.call(document); if (r && r.catch) r.catch(function () {}); }
+        return;
+      }
+      if (wrap.requestFullscreen) {
+        var req;
+        try { req = wrap.requestFullscreen({ navigationUI: "hide" }); }
+        catch (e) { req = null; }
+        if (!req || !req.then) req = wrap.requestFullscreen();
+        req.then(lockLandscape).catch(function () {
+          /* plain retry, then native video fullscreen (iOS rotates with the video) */
+          wrap.requestFullscreen().then(lockLandscape).catch(function () {
+            if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+            else if (video.requestFullscreen) video.requestFullscreen().catch(function () {});
+          });
+        });
+      } else if (video.webkitEnterFullscreen) {
+        wrap.setAttribute("data-orientation", "landscape-requested");
+        video.webkitEnterFullscreen();
+      } else if (video.requestFullscreen) {
+        video.requestFullscreen().then(lockLandscape).catch(function () {});
+      }
     }
     P.toggleFullscreen = toggleFullscreen;
+    document.addEventListener("fullscreenchange", function () {
+      if (player !== P) return;
+      if (document.fullscreenElement) { lockLandscape(); P.showControls(); }
+      else unlockOrientation();
+    });
 
-    /* seek bar: tap + drag */
-    var seeking = false;
+    /* seek bar: tap + drag, with time bubble */
+    P.seeking = false;
     function seekFromEvent(ev) {
       var rect = P.el.track.getBoundingClientRect();
       var frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
       var dur = P.duration || video.duration || 0;
-      if (dur) P.seekTo(frac * dur);
+      if (dur) {
+        var t = frac * dur;
+        P.seekTo(t);
+        var ch = null;
+        P.chapters.forEach(function (c) { if (t >= c.seconds) ch = c; });
+        P.el.bubble.textContent = fmtTime(t) + (ch ? " · " + ch.title : "");
+        P.el.bubble.style.left = Math.max(8, Math.min(92, frac * 100)) + "%";
+        P.el.bubble.classList.add("ca-p-bubble-on");
+      }
     }
     P.el.seek.addEventListener("pointerdown", function (ev) {
-      seeking = true; P.interacted = true;
-      P.el.seek.setPointerCapture(ev.pointerId);
-      seekFromEvent(ev); P.showControls(); ev.preventDefault();
+      P.seeking = true; P.interacted = true;
+      P.el.seek.classList.add("ca-p-seeking");
+      try { P.el.seek.setPointerCapture(ev.pointerId); } catch (e) {}
+      seekFromEvent(ev); P.showControls(); ev.preventDefault(); ev.stopPropagation();
     });
-    P.el.seek.addEventListener("pointermove", function (ev) { if (seeking) seekFromEvent(ev); });
-    P.el.seek.addEventListener("pointerup", function () { seeking = false; });
+    P.el.seek.addEventListener("pointermove", function (ev) {
+      if (P.seeking) seekFromEvent(ev);
+      else if (ev.pointerType === "mouse") seekPreview(ev);
+    });
+    function seekPreview(ev) {
+      var rect = P.el.track.getBoundingClientRect();
+      var frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      var dur = P.duration || video.duration || 0;
+      if (!dur) return;
+      var t = frac * dur, ch = null;
+      P.chapters.forEach(function (c) { if (t >= c.seconds) ch = c; });
+      P.el.bubble.textContent = fmtTime(t) + (ch ? " · " + ch.title : "");
+      P.el.bubble.style.left = Math.max(8, Math.min(92, frac * 100)) + "%";
+      P.el.bubble.classList.add("ca-p-bubble-on");
+    }
+    P.el.seek.addEventListener("pointerleave", function () {
+      if (!P.seeking) P.el.bubble.classList.remove("ca-p-bubble-on");
+    });
+    function endSeek() {
+      P.seeking = false;
+      P.el.seek.classList.remove("ca-p-seeking");
+      P.el.bubble.classList.remove("ca-p-bubble-on");
+      P.showControls();
+    }
+    P.el.seek.addEventListener("pointerup", endSeek);
+    P.el.seek.addEventListener("pointercancel", endSeek);
     P.el.seek.addEventListener("keydown", function (ev) {
       if (ev.key === "ArrowRight") { P.skipBy(prefs.skip); ev.preventDefault(); }
       if (ev.key === "ArrowLeft") { P.skipBy(-prefs.skip); ev.preventDefault(); }
     });
 
-    /* tap zones: single tap play/pause or controls, double-tap sides skip */
+    /* tap zones: single tap toggles controls (YouTube-style),
+       double-tap left/right third seeks with the ripple indicator */
     var lastTap = { zone: null, time: 0 }, tapTimer = null;
     wrap.querySelectorAll(".ca-p-zone").forEach(function (zone) {
       zone.addEventListener("click", function () {
@@ -2997,19 +3206,19 @@ Error generating stack: `+l.message+`
         if (prefs.doubleTap && name !== "mid" && lastTap.zone === name && now - lastTap.time < 320) {
           if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; }
           lastTap = { zone: null, time: 0 };
-          var d = name === "left" ? -prefs.skip : prefs.skip;
-          P.skipBy(d);
-          P.flash(name, (d > 0 ? "+" : "−") + prefs.skip + "s");
+          P.interacted = true;
+          P.seekTo(video.currentTime + (name === "left" ? -prefs.skip : prefs.skip));
+          P.flash(name);
+          if (!wrap.classList.contains("ca-p-idle")) P.showControls();
           return;
         }
         lastTap = { zone: name, time: now };
         if (tapTimer) clearTimeout(tapTimer);
-        tapTimer = setTimeout(function () {
-          tapTimer = null;
-          if (name === "mid" || !prefs.doubleTap) P.togglePlay();
-          else if (wrap.classList.contains("ca-p-idle")) P.showControls();
-          else P.togglePlay();
-        }, prefs.doubleTap && name !== "mid" ? 300 : 0);
+        if (prefs.doubleTap && name !== "mid") {
+          tapTimer = setTimeout(function () { tapTimer = null; P.toggleControls(); }, 300);
+        } else {
+          P.toggleControls();
+        }
       });
     });
     wrap.addEventListener("pointermove", function (ev) {
@@ -3053,17 +3262,7 @@ Error generating stack: `+l.message+`
     video.addEventListener("ended", function () {
       P.setPlayIcon(); P.showControls();
       if (prefs.autoplayNext) {
-        setTimeout(function () {
-          var btns = document.querySelectorAll("main button");
-          for (var i = 0; i < btns.length; i++) {
-            if (/^Next lesson/.test(txt(btns[i]))) {
-              pendingAutoplay = true;
-              btns[i].click();
-              toast("Next lesson");
-              break;
-            }
-          }
-        }, 700);
+        setTimeout(function () { P.goNext(true); }, 700);
       }
     });
 
@@ -3076,6 +3275,10 @@ Error generating stack: `+l.message+`
     armSleepTimer();
     P.refreshChapters(box);
     P.setPlayIcon(); P.setMuteIcon(); P.updateUI(); P.showControls();
+    if (pendingFullscreen && !document.fullscreenElement) {
+      pendingFullscreen = false;
+      setTimeout(function () { P.toggleFullscreen(); }, 80);
+    }
     if (pendingSeek != null && video.readyState >= 1) {
       var t0 = pendingSeek; pendingSeek = null;
       setTimeout(function () { P.seekTo(t0); }, 60);
@@ -3106,8 +3309,9 @@ Error generating stack: `+l.message+`
     sheet.innerHTML = "<div class='ca-sheet-grab'></div><div class='ca-sheet-head'><h3>" +
       esc(title) + "</h3><button type='button' class='ca-sheet-close' aria-label='Close'>✕</button></div>" + bodyHtml;
     sheet.querySelector(".ca-sheet-close").addEventListener("click", closeSheet);
-    document.body.appendChild(backdrop);
-    document.body.appendChild(sheet);
+    var host = document.fullscreenElement || document.body;
+    host.appendChild(backdrop);
+    host.appendChild(sheet);
     if (player) { player.sheet = sheet; player.sheetKind = kind; player.wrap.classList.remove("ca-p-idle"); }
     return sheet;
   }
@@ -3176,6 +3380,9 @@ Error generating stack: `+l.message+`
       "<div class='ca-set-group'><h4>Viewing</h4>" +
       "<div class='ca-set-row'><div class='ca-set-label'><b>Theatre mode</b>" +
       "<span>Wider player, surroundings dimmed</span></div>" + switchHtml("theatre", prefs.theatre) + "</div>" +
+      "<div class='ca-set-row'><div class='ca-set-label'><b>Picture in picture</b>" +
+      "<span>Keep the lesson playing in a floating window</span></div>" +
+      "<button type='button' class='ca-set-btn' data-act2='pip'>Open</button></div>" +
       "<p class='ca-note'>Captions are burned into the lesson video, so there is no captions track to switch.</p>" +
       "</div>" +
       "<div class='ca-set-group'><h4>Session</h4>" +
@@ -3197,6 +3404,7 @@ Error generating stack: `+l.message+`
       "<kbd>F</kbd><span>Fullscreen</span>" +
       "<kbd>M</kbd><span>Mute</span>" +
       "<kbd>, .</kbd><span>Slower / faster</span>" +
+      "<kbd>N</kbd><span>Next video</span>" +
       "</div></div>";
     var sheet = openSheet("settings", "Player settings", html);
     function press(attr, value) {
@@ -3283,6 +3491,16 @@ Error generating stack: `+l.message+`
         P.updateUI(); openSettings();
       });
     });
+    sheet.querySelector("[data-act2='pip']").addEventListener("click", function () {
+      if (document.pictureInPictureElement) {
+        document.exitPictureInPicture().catch(function () {});
+        closeSheet();
+      } else if (video.requestPictureInPicture) {
+        video.requestPictureInPicture().then(closeSheet).catch(function () {
+          toast("Picture in picture is not available here");
+        });
+      } else toast("Picture in picture is not available here");
+    });
     sheet.querySelector("[data-act2='restart']").addEventListener("click", function () {
       closeSheet(); P.seekTo(0); video.play().catch(function () {});
     });
@@ -3326,7 +3544,8 @@ Error generating stack: `+l.message+`
     } else if (key === "f" || key === "F") player.toggleFullscreen();
     else if (key === "m" || key === "M") {
       video.muted = !video.muted; prefs.muted = video.muted; savePrefs(); player.setMuteIcon();
-    } else if (key === ",") player.setSpeed(video.playbackRate - 0.25);
+    } else if (key === "n" || key === "N") player.goNext();
+    else if (key === ",") player.setSpeed(video.playbackRate - 0.25);
     else if (key === ".") player.setSpeed(video.playbackRate + 0.25);
   });
 
