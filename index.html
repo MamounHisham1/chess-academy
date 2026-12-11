@@ -1250,6 +1250,10 @@ Error generating stack: `+l.message+`
           { progressPort: channel.port2, __wasmBytes: wasmBytes },
           [channel.port2, wasmBytes]);
         engineWorker.postMessage("uci");
+        /* Bigger transposition table for the long review searches; the
+           lite build accepts Hash (default 16MB). Set once at init so
+           the table persists across positions. */
+        engineWorker.postMessage("setoption name Hash value 128");
       });
     });
     engineReady.catch(function () { engineReady = null; });
@@ -1835,15 +1839,22 @@ Error generating stack: `+l.message+`
     wrap.style.display = "block";
     cancelBtn.style.display = "block";
     var positions = game.states.map(toFen);
-    var movetime = positions.length <= 61 ? 300 : positions.length <= 121 ? 200 : 120;
+    /* Deep search so evaluations land closer to Chess.com's; the user
+       accepted the longer review time this costs. */
+    var movetime = 2500;
     var evals = [], depths = [];
     status.textContent = "Starting Stockfish…";
     var chain = Promise.resolve();
     positions.forEach(function (fen, i) {
       chain = chain.then(function () {
         if (cancelRequested) throw new Error("cancelled");
+        var secsLeft = Math.round((positions.length - i) * movetime / 1000);
+        var eta = secsLeft >= 60
+          ? "~" + Math.floor(secsLeft / 60) + "m " +
+            ("0" + (secsLeft % 60)).slice(-2) + "s left"
+          : "~" + secsLeft + "s left";
         status.textContent = "Evaluating position " + (i + 1) + " of " +
-          positions.length + "…";
+          positions.length + "… (" + eta + ")";
         bar.style.width = Math.round(i / positions.length * 100) + "%";
         return searchPosition(fen, movetime).then(function (res) {
           evals[i] = res;
